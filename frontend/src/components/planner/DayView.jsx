@@ -14,7 +14,7 @@ function useDebounced(fn, ms) {
   return (...args) => { clearTimeout(t.current); t.current = setTimeout(() => latest.current(...args), ms); };
 }
 
-// ── 할 일 ────────────────────────────────────────────────────────────────────
+
 
 function TaskRow({ task, subjects, colorOf, onUpdate, onDelete, onMove, onLink, onOpenLink, first, last }) {
   const [title, setTitle] = useState(task.title);
@@ -106,7 +106,7 @@ function TaskList({ date, tasks, subjects, colorOf, api, plannerId, onOpenLink }
   );
 }
 
-// ── 10분 시간표 ──────────────────────────────────────────────────────────────
+
 
 function Timeline({ timeline, subjects, colorOf, onChange }) {
   const [brush, setBrush] = useState({ subject: subjects[0]?.name || "", kind: "done" });
@@ -204,8 +204,6 @@ function Timeline({ timeline, subjects, colorOf, onChange }) {
     </section>
   );
 }
-
-// ── 하루 화면 ────────────────────────────────────────────────────────────────
 
 export default function DayView({ date, day, tasks, subjects, colorOf, api, plannerId, onOpenLink }) {
   const [goal, setGoal] = useState(day.goal || "");

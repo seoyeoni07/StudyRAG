@@ -99,7 +99,6 @@ def _check_date(s: str) -> str:
         raise HTTPException(400, "날짜 형식이 올바르지 않습니다 (YYYY-MM-DD).")
 
 
-# ── 플래너 ────────────────────────────────────────────────────────────────────
 
 @router.get("/mine")
 def my_planner(x_user_id: str | None = Header(default=None), db: Session = Depends(get_db)):
@@ -171,7 +170,6 @@ def update_planner(planner_id: str, body: PlannerUpdate, x_user_id: str | None =
     return _planner_out(p)
 
 
-# ── 날짜별 내용 ───────────────────────────────────────────────────────────────
 
 @router.get("/{planner_id}/range")
 def get_range(planner_id: str, start: str, end: str, x_user_id: str | None = Header(default=None),
@@ -233,7 +231,6 @@ def update_day(planner_id: str, day: str, body: DayUpdate, x_user_id: str | None
     return _day_out(d)
 
 
-# ── 할 일 ─────────────────────────────────────────────────────────────────────
 
 class TaskIn(BaseModel):
     date: str | None = None
@@ -313,7 +310,6 @@ def delete_task(planner_id: str, task_id: int, x_user_id: str | None = Header(de
     return {"ok": True}
 
 
-# ── 연결할 수 있는 자료·노트 ─────────────────────────────────────────────────
 
 @router.get("/{planner_id}/linkables")
 def linkables(planner_id: str, x_user_id: str | None = Header(default=None), db: Session = Depends(get_db)):
@@ -337,7 +333,6 @@ def linkables(planner_id: str, x_user_id: str | None = Header(default=None), db:
             "notes": [{"id": n.id, "label": n.title or "제목 없음", "icon": n.icon, "type": "note"} for n in mine + shared]}
 
 
-# ── AI 계획 ───────────────────────────────────────────────────────────────────
 
 class AiSubject(BaseModel):
     name: str

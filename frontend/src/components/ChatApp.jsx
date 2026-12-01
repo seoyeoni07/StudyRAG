@@ -4,8 +4,6 @@ import ChatRoom, { timeAgo } from "./chat/ChatRoom";
 import { useDmRooms, refreshDmRooms, addDmRoom, markListSeen } from "../realtime/dmStore";
 import { UsersIcon, ChatIcon } from "./Icons.jsx";
 
-// ── 새 DM 시작 (유저 검색) ────────────────────────────────────────────────────
-
 export function NewDmPanel({ me, onOpen, onClose }) {
   const [q, setQ] = useState("");
   const [results, setResults] = useState([]);
@@ -60,12 +58,10 @@ export function NewDmPanel({ me, onOpen, onClose }) {
   );
 }
 
-// ── 메인: ChatApp ─────────────────────────────────────────────────────────────
-
 export default function ChatApp({ me, groups = [], groupDetails = {} }) {
-  const [tab, setTab] = useState("dm"); // dm | group
+  const [tab, setTab] = useState("dm");
   const dmRooms = useDmRooms();
-  const [active, setActive] = useState(null); // { kind: "dm"|"group"|"new-dm", ... }
+  const [active, setActive] = useState(null);
 
   useEffect(() => { if (tab === "dm") refreshDmRooms(); }, [tab]);
   // 채팅 페이지에 있는 동안은 새로 온 것도 '봤음' — 사이드바 숫자를 지운다

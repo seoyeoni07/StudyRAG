@@ -397,7 +397,6 @@ def update_note(
     if "doc_id" in fields:
         note.doc_id = fields["doc_id"]
     if "versions_public" in fields:
-        # 그룹 노트: 작성자 또는 그룹장만 변경 가능
         if note.group_id:
             g = db.query(StudyGroup).filter(StudyGroup.id == note.group_id).first()
             if note.user_id != user_id and (not g or g.owner_id != user_id):
@@ -426,13 +425,11 @@ def delete_note(
     if not note:
         raise HTTPException(404, "노트를 찾을 수 없습니다.")
     if note.group_id:
-        # 그룹 노트: 작성자 또는 그룹장만 삭제
-        _is_member(db, note.group_id, user_id)  # 멤버인지 확인
+        _is_member(db, note.group_id, user_id)
         group = db.query(StudyGroup).filter(StudyGroup.id == note.group_id).first()
         if note.user_id != user_id and (not group or group.owner_id != user_id):
             raise HTTPException(403, "작성자나 그룹장만 삭제할 수 있습니다.")
     else:
-        # 개인 노트: 소유자만 삭제
         if note.user_id != user_id:
             raise HTTPException(403, "본인 노트만 삭제할 수 있습니다.")
     # 하위 페이지도 함께 삭제
@@ -470,7 +467,6 @@ def duplicate_note(note_id: str, x_user_id: str | None = Header(default=None), d
     return _to_dict(n, with_content=False)
 
 
-# ── 노트 공개 범위 ──────────────────────────────────────────
 
 class VisibilityUpdate(BaseModel):
     visibility: str  # private | public
@@ -488,7 +484,6 @@ def set_visibility(note_id: str, body: VisibilityUpdate, x_user_id: str | None =
     return {"visibility": note.visibility}
 
 
-# ── 노트 공유 ────────────────────────────────────────────
 
 class NoteShareCreate(BaseModel):
     user_id: str
@@ -538,7 +533,6 @@ def unshare_note(note_id: str, target_uid: str, x_user_id: str | None = Header(d
     return {"ok": True}
 
 
-# ── 공동 노트 (Yjs) ─────────────────────────────────────
 
 class YdocSave(BaseModel):
     update: str              # base64 Yjs 상태 (Y.encodeStateAsUpdate)

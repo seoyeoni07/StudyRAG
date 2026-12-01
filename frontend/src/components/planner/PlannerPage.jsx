@@ -65,7 +65,6 @@ export default function PlannerPage({ user, groupId, groupName, onOpenLink }) {
   }, [topic, user.uid, load, groupId]);
   const announce = (kind = "data") => topic && sendBroadcast(topic, "changed", { by: user.uid, kind });
 
-  // ── 저장 함수 (화면은 먼저 바꾸고 서버에 보낸다) ──
   const api = {
     saveDay: async (d, fields) => {
       setData(cur => ({ ...cur, days: { ...cur.days, [d]: { ...(cur.days[d] || { date: d }), ...fields } } }));

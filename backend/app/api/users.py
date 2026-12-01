@@ -98,7 +98,6 @@ def get_streak(x_user_id: str | None = Header(default=None), db: Session = Depen
 
     active_dates: set = set()
 
-    # 퀴즈 기록 (사용자 소유 문서 기준)
     quiz_rows = (
         db.query(QuizHistory.created_at)
         .join(Document, QuizHistory.doc_id == Document.id)

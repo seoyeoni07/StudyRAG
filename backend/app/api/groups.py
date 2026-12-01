@@ -69,7 +69,6 @@ def _group_dict(g: StudyGroup, member_count: int, my_role: str) -> dict:
     }
 
 
-# ── Groups ───────────────────────────────────────────────
 
 class GroupCreate(BaseModel):
     name: str
@@ -245,7 +244,6 @@ def leave_group(group_id: str, x_user_id: str | None = Header(default=None), db:
     return {"ok": True}
 
 
-# ── Shared documents ─────────────────────────────────────
 
 @router.get("/{group_id}/documents")
 def list_group_documents(group_id: str, x_user_id: str | None = Header(default=None), db: Session = Depends(get_db)):
@@ -284,7 +282,6 @@ async def upload_group_document(
             "created_at": datetime.utcnow().isoformat()}
 
 
-# ── Shared notes ─────────────────────────────────────────
 
 class GroupNoteCreate(BaseModel):
     title: str = ""
@@ -312,7 +309,6 @@ def list_group_notes(group_id: str, x_user_id: str | None = Header(default=None)
     return [group_note_dict(n, names) for n in rows]
 
 
-# ── Group Announcement ───────────────────────────────────
 
 class AnnouncementUpdate(BaseModel):
     content: str
@@ -344,7 +340,6 @@ def clear_announcement(group_id: str, x_user_id: str | None = Header(default=Non
     return {"ok": True}
 
 
-# ── Group Chat ───────────────────────────────────────────
 
 class MessageCreate(BaseModel):
     content: str = ""

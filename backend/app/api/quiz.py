@@ -88,7 +88,6 @@ async def generate(req: GenerateRequest, x_user_id: str | None = Header(default=
     ))
     db.commit()
 
-    # Strip answers before returning to client
     public = []
     for q in questions:
         pq = {"id": q["id"], "type": q["type"], "question": q["question"]}
@@ -337,7 +336,6 @@ def report_question(req: ReportRequest, db: Session = Depends(get_db)):
 @router.get("/weak-difficulty")
 def get_weak_difficulty(doc_id: str, x_user_id: str | None = Header(default=None), db: Session = Depends(get_db)):
     """사용자의 취약 난이도 분석 (적응형 퀴즈용)"""
-    # WrongAnswer + QuizSession에서 난이도별 오답률 계산
     sessions = db.query(QuizSession).filter(QuizSession.doc_id == doc_id).all()
     difficulty_wrong: dict[str, int] = {"기본": 0, "응용": 0, "심화": 0}
     difficulty_total: dict[str, int] = {"기본": 0, "응용": 0, "심화": 0}
@@ -356,7 +354,6 @@ def get_weak_difficulty(doc_id: str, x_user_id: str | None = Header(default=None
                         difficulty_wrong[d] += 1
         except Exception:
             pass
-    # 가장 오답률 높은 난이도 반환
     best_weak = max(
         difficulty_total.keys(),
         key=lambda d: (difficulty_wrong[d] / difficulty_total[d]) if difficulty_total[d] > 0 else 0
@@ -486,7 +483,6 @@ def get_user_stats(x_user_id: str | None = Header(default=None), db: Session = D
     avg_mastery = round(sum(d["mastery_pct"] for d in doc_stats) / len(doc_stats)) if doc_stats else 0
     avg_retention = round(sum(d["retention_pct"] for d in doc_stats) / len(doc_stats)) if doc_stats else 100
 
-    # 난이도별 오답률 (모든 자료 합산)
     sessions = db.query(QuizSession).filter(QuizSession.doc_id.in_(doc_ids)).all()
     wrong_q = {w.question for w in all_wrongs}
     d_wrong: dict[str, int] = {"기본": 0, "응용": 0, "심화": 0}
@@ -503,7 +499,6 @@ def get_user_stats(x_user_id: str | None = Header(default=None), db: Session = D
             pass
     difficulty_stats = {d: {"wrong": d_wrong[d], "total": d_total[d]} for d in d_total}
 
-    # 취약 개념: 오답 빈도 TOP 10
     counts = Counter(w.question for w in all_wrongs)
     weak_concepts = [
         {"question": q[:80], "count": c}

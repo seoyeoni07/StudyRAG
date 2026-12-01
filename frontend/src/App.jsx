@@ -32,7 +32,6 @@ import { useGroupChannels } from "./realtime/useGroupChannels";
 import { supabase } from "./supabase";
 import "./App.css";
 
-// ── 해시 라우팅 헬퍼 ────────────────────────────────────────────────
 function viewToHash(v) {
   if (!v) return "#home";
   switch (v.type) {
@@ -121,9 +120,9 @@ export default function App() {
   const [toast, setToast] = useState("");
   const [theme, setTheme] = useState(() => { try { return localStorage.getItem("theme") || "auto"; } catch { return "auto"; } });
   const [groups, setGroups] = useState([]);
-  const [groupData, setGroupData] = useState({}); // { [groupId]: { detail, docs, notes } }
+  const [groupData, setGroupData] = useState({});
   const [groupUploading, setGroupUploading] = useState(null);
-  const [groupQuiz, setGroupQuiz] = useState({}); // { [groupId]: 열린 그룹 퀴즈 방 정보 }
+  const [groupQuiz, setGroupQuiz] = useState({});
   const [notifications, setNotifications] = useState([]);
   const [notifOpen, setNotifOpen] = useState(false);
   const [reviewDue, setReviewDue] = useState(0);
@@ -133,20 +132,18 @@ export default function App() {
   const [streak, setStreak] = useState(0);
   const [wrongRefreshKey, setWrongRefreshKey] = useState(0);
   const [quizInitialSession, setQuizInitialSession] = useState(null);
-  const [source, setSource] = useState(null);       // 근거 보기 창 { docId, page, quote, filename }
-  const [cardsDue, setCardsDue] = useState(0);      // 오늘 복습할 플래시카드
-  const [cardDecks, setCardDecks] = useState([]);   // 사이드바 플래시카드 모음 (자료·노트별)
-  const [cardsKey, setCardsKey] = useState(0);      // 플래시카드 화면 새로고침
-  const [cardsSeen, setCardsSeen] = useState(() => {  // 플래시카드 화면에서 본 개수 { date, count }
+  const [source, setSource] = useState(null);
+  const [cardsDue, setCardsDue] = useState(0);
+  const [cardDecks, setCardDecks] = useState([]);
+  const [cardsKey, setCardsKey] = useState(0);
+  const [cardsSeen, setCardsSeen] = useState(() => {
     try { return JSON.parse(localStorage.getItem("cardsSeen") || "null"); } catch { return null; }
   });
-  const [learnKey, setLearnKey] = useState(0);      // 약점 지도·카드 새로고침
+  const [learnKey, setLearnKey] = useState(0);
   const [profileIncomplete, setProfileIncomplete] = useState(false);
-  // 비로그인 상태에서 랜딩/로그인 전환
   const [preAuthView, setPreAuthView] = useState(() =>
     window.location.hash === "#login" ? "login" : "landing"
   );
-  // 비로그인 상태에서 공개 노트 URL 진입 시 확인
   const [publicNote, setPublicNote] = useState(() => {
     const h = window.location.hash;
     if (h.startsWith("#note/")) {
@@ -206,8 +203,6 @@ export default function App() {
     setNotifications(prev => prev.map(n => n.id === notif.id ? { ...n, action: "denied", unread: false } : n));
   }
 
-  // 공유받은 노트 목록을 새로 받고, 처음 보는 노트는 🔔 알림에 남긴다.
-  // (내가 꺼져 있을 때 공유된 노트도 다음 접속 때 알림으로 보이게 — 본 적 있는 목록은 브라우저에 기억)
   const syncShared = useCallback(async (fromNames = {}) => {
     if (!user?.uid) return;
     try {
@@ -233,7 +228,6 @@ export default function App() {
 
   const { online, notify, setViewing, refreshName, enabled: realtime } = useGroupChannels(groups, user, (groupId, ev) => {
     loadGroup(groupId);
-    // 같은 계정의 다른 탭·기기에서 한 일은 알리지 않는다 (broadcast self:false는 같은 연결만 제외)
     if (ev.by && ev.by === user?.uid) return;
     let msg = "";
     let target = { type: "group", groupId };
@@ -259,18 +253,15 @@ export default function App() {
     try { localStorage.setItem("cardsSeen", JSON.stringify(seen)); } catch { /* 저장 못 해도 동작 */ }
   }, [view.type, cardsDue]);
 
-  // 그룹 멤버 목록을 불러오면 presence 이름을 그룹 표시 이름으로 맞춘다 (같은 이름이면 다시 안 보냄)
   useEffect(() => {
     groups.forEach(g => refreshName(g.id));
   }, [groupData, groups, refreshName]);
 
-  // 전역 DM inbox 구독 — 채팅창 밖에서도 새 메시지 알림
   useEffect(() => {
     if (!supabase || !user?.uid) return;
     const ch = supabase.channel(`inbox:${user.uid}`, { config: { broadcast: { self: false } } });
     ch.on("broadcast", { event: "dm-notif" }, ({ payload }) => {
       if (isRoomOpen(payload.room_id)) {
-        // 지금 그 대화방을 보고 있다 — 알림·배지 없이 목록 순서만 갱신
         touchDmRoom(payload.room_id, { last_message: payload.content, last_at: new Date().toISOString() });
         return;
       }
@@ -290,7 +281,6 @@ export default function App() {
     }).on("broadcast", { event: "note-access-denied" }, ({ payload }) => {
       setToast(`"${payload.title}" 노트 접근 요청이 거절됐어요`);
     }).on("broadcast", { event: "note-shared" }, ({ payload }) => {
-      // 새로고침 없이 사이드바 '공유받은 노트'에 추가하고 🔔 알림에 기록
       syncShared({ [payload.note_id]: payload.from });
     }).on("broadcast", { event: "note-unshared" }, ({ payload }) => {
       setSharedNotes(prev => prev.filter(n => n.id !== payload.note_id));
@@ -309,7 +299,6 @@ export default function App() {
     return () => { document.removeEventListener("visibilitychange", onVisible); clearInterval(t); };
   }, [user?.uid, syncShared]);
 
-  // 🔔 알림 기록은 새로고침해도 남게 (사람별로 브라우저에 저장)
   useEffect(() => {
     if (!user?.uid) { setNotifications([]); return; }
     try { setNotifications(JSON.parse(localStorage.getItem(`studyrag:notifs:${user.uid}`)) || []); }
@@ -321,20 +310,17 @@ export default function App() {
     catch { /* 저장 못 해도 동작 */ }
   }, [notifications, user?.uid]);
 
-  // 로그인·로그아웃 때 대화 목록을 새로
   useEffect(() => {
     if (user?.uid) refreshDmRooms(); else resetDmStore();
   }, [user?.uid]);
 
-  // 연속 학습일 로드
   useEffect(() => {
     if (!user?.uid) return;
     apiFetch("/users/streak").then(d => setStreak(d.streak ?? 0)).catch(() => {});
   }, [user?.uid]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // ── 공개 노트 URL 비로그인 진입 처리 ────────────────────────────────
   useEffect(() => {
-    if (user !== null) { setPublicNote(null); return; } // 로그인 상태면 앱에서 처리
+    if (user !== null) { setPublicNote(null); return; }
     const h = window.location.hash;
     if (!h.startsWith("#note/")) { setPublicNote(null); return; }
     const id = h.slice(6);
@@ -345,8 +331,6 @@ export default function App() {
       .catch(() => setPublicNote(prev => ({ ...prev, status: "denied" })));
   }, [user]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // ── 해시 라우팅 ──────────────────────────────────────────────────────
-  // 뒤로가기/앞으로가기 시 hash 변화를 view에 반영
   useEffect(() => {
     const onPop = () => {
       try { setView(hashToView(window.location.hash)); } catch {}
@@ -358,7 +342,6 @@ export default function App() {
     return () => window.removeEventListener("popstate", onPop);
   }, []);
 
-  // 비로그인 시 #landing/#login, 로그인 시 view에 맞게 hash 동기화
   useEffect(() => {
     if (user === null) {
       // 공개 노트 URL은 확인이 끝날 때까지, 그리고 공개면 계속 유지
@@ -422,7 +405,7 @@ export default function App() {
   const groupId = view.groupId || null;
 
   // 이미지 자료는 글자 인식이 끝나야 요약·Q&A를 쓸 수 있다 — 상태를 확인하고 처리 중이면 3초마다 다시 본다
-  const [docStatus, setDocStatus] = useState(null); // { docId, status, error, progress }
+  const [docStatus, setDocStatus] = useState(null);
   const docStatusValue = docStatus?.docId === docId ? docStatus.status : null;
   const docProgress = docStatus?.docId === docId ? (docStatus.progress ?? 0) : 0;
   useEffect(() => {
@@ -449,7 +432,6 @@ export default function App() {
     return () => { alive = false; clearTimeout(timer); };
   }, [docId, docStatusValue === "processing"]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // 그룹 멤버들에게 내가 지금 보고 있는 페이지를 알린다 (presence)
   useEffect(() => {
     const viewing = view.type === "group" ? "home"
       : view.type === "gnote" ? `note:${view.noteId}`
@@ -548,7 +530,6 @@ export default function App() {
     }
   }
 
-  // 자료 열기 (개인·그룹 어디 있든) — 플래시카드·시험 대비·약한 개념에서 쓴다
   function openAnyDoc(docId, filename, tab = "summary", gid) {
     const g = gid || Object.keys(groupData).find(k => groupData[k]?.docs?.some(d => d.doc_id === docId));
     if (g && !pastDocs.some(d => d.doc_id === docId)) setView({ type: "doc", docId, filename, groupId: g, tab });
@@ -562,7 +543,6 @@ export default function App() {
   const refreshCardsDue = () => apiFetch("/learn/cards/summary")
     .then(d => { setCardsDue(d.due || 0); setCardDecks(d.groups || []); }).catch(() => {});
 
-  // 사이드바에서 플래시카드 모음 통째로 삭제
   async function deleteDeck(g) {
     const qs = g.kind === "doc" ? `doc_id=${g.id}` : g.kind === "note" ? `note_id=${g.id}` : "etc=1";
     try {
@@ -576,7 +556,6 @@ export default function App() {
     } catch (err) { setError(err.message); }
   }
 
-  // 개념 하나만 / 고른 글로만 퀴즈 → 퀴즈 탭에서 바로 풀기
   async function quizFrom(docId, { concept, text } = {}) {
     setToast("AI가 퀴즈를 만드는 중이에요… (최대 1분)");
     try {
@@ -790,7 +769,6 @@ export default function App() {
     return h < 6 ? "늦은 밤이에요" : h < 12 ? "좋은 아침이에요" : h < 18 ? "좋은 오후예요" : "좋은 저녁이에요";
   })();
 
-  // breadcrumb
   const groupCrumb = group ? [["", group.detail.name]] : [];
   const crumbs = view.type === "home" ? [["", "홈"]]
     : view.type === "stats" ? [["", "학습 통계"]]

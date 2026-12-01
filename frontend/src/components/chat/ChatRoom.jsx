@@ -30,8 +30,6 @@ const clock = (iso) =>
 const fileSize = (n) =>
   n == null ? "" : n < 1024 ? `${n}B` : n < 1048576 ? `${Math.round(n / 1024)}KB` : `${(n / 1048576).toFixed(1)}MB`;
 
-// ── 링크 ─────────────────────────────────────────────────────────────────────
-
 const URL_RE = /((?:https?:\/\/|www\.)[^\s<>"']+)/gi;
 const TRAILING = /[.,!?;:)\]}'"”’>]+$/;
 
@@ -52,7 +50,6 @@ export function Linkified({ text }) {
   });
 }
 
-// ── 첨부 ─────────────────────────────────────────────────────────────────────
 
 async function shrinkImage(file) {
   if (!["image/png", "image/jpeg", "image/webp"].includes(file.type) || file.size <= 1024 * 1024) return file;
@@ -100,8 +97,6 @@ function AttachmentView({ att, onLoad }) {
     </a>
   );
 }
-
-// ── 메시지 목록 ────────────────────────────────────────────────────────────────
 
 const NEAR_BOTTOM = 120; // px — 이만큼 안쪽이면 '맨 아래를 보고 있는 중'으로 본다
 
@@ -177,11 +172,9 @@ function MessageList({ messages, me, emptyText, onDropFiles, readInfo, onRetry, 
   );
 }
 
-// ── 입력창 ───────────────────────────────────────────────────────────────────
-
 function Composer({ onSend, pickRef, onTyping }) {
   const [text, setText] = useState("");
-  const [att, setAtt] = useState(null); // { status: "uploading"|"ready"|"error", name, data?, error? }
+  const [att, setAtt] = useState(null);
   const [sending, setSending] = useState(false);
   const fileRef = useRef(null);
   const inputRef = useRef(null);
@@ -253,8 +246,6 @@ function Composer({ onSend, pickRef, onTyping }) {
     </div>
   );
 }
-
-// ── 대화방 데이터 + 실시간 ───────────────────────────────────────────────────
 
 const newKey = () => `c-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
 
@@ -347,8 +338,7 @@ function useChatRoom({ kind, id, me, myName, other }) {
   // 이 DM 방이 화면에 열려 있는 동안 등록 — 이 방 메시지로는 알림(토스트)·배지를 띄우지 않는다
   useEffect(() => (kind === "dm" ? registerOpenRoom(id) : undefined), [kind, id]);
 
-  // ── 입력 중 표시 ──
-  const [typing, setTyping] = useState({}); // user_id → { name, until }
+  const [typing, setTyping] = useState({});
   useEffect(() => subscribeBroadcast(topic, `${ev}-typing`, ({ user_id, name, stop }) => {
     if (user_id === me.uid) return;
     setTyping(t => {

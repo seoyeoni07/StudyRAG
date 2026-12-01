@@ -211,7 +211,6 @@ def delete_question(group_id: str, qid: int, x_user_id: str | None = Header(defa
     return {"ok": True}
 
 
-# ── 주간 랭킹 ──────────────────────────────────────────
 
 def _week_start(d: date) -> date:
     return d - timedelta(days=d.weekday())

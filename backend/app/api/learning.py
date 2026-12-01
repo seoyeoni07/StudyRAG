@@ -46,7 +46,6 @@ def _my_doc_ids(db: Session, user_id: str) -> dict[str, Document]:
     return {d.id: d for d in q}
 
 
-# ── 개념 약점 지도 ─────────────────────────────────────
 
 @router.get("/mastery")
 def mastery(doc_id: str, x_user_id: str | None = Header(default=None), db: Session = Depends(get_db)):
@@ -88,7 +87,6 @@ def weak(limit: int = 10, x_user_id: str | None = Header(default=None), db: Sess
     return rows[:max(1, min(50, limit))]
 
 
-# ── 플래시카드 ─────────────────────────────────────────
 
 def _card(c: Flashcard) -> dict:
     return {

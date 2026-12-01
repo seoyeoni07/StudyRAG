@@ -58,7 +58,6 @@ def preview_text(m) -> str:
     return ""
 
 
-# ── 읽음 위치 ────────────────────────────────────────────────────────────────
 
 def mark_read(db: Session, room_key: str, user_id: str, last_id: int) -> int:
     """읽은 위치를 앞으로만 옮긴다. 저장된 값을 돌려준다."""

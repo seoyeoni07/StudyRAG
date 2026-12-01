@@ -67,7 +67,6 @@ export function isRoomOpen(roomId) {
 
 export const totalUnread = (list) => (list || []).reduce((n, r) => n + (r.unread || 0), 0);
 
-// ── 사이드바·채팅 버튼 숫자 (인스타그램 방식) ──
 // 대화 목록을 한 번 보면 '새 메시지가 있다는 걸 봤다'로 치고 바깥 숫자를 지운다.
 // 목록의 방별 숫자는 그 방을 실제로 열어 읽을 때까지 남는다.
 const SEEN_KEY = "studyrag:dm-seen";

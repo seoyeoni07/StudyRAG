@@ -131,7 +131,6 @@ def delete_prep(prep_id: str, x_user_id: str | None = Header(default=None), db: 
     return {"ok": True}
 
 
-# ── 재료 모으기 ────────────────────────────────────────
 
 def _material(db: Session, p: ExamPrep, user_id: str) -> dict:
     docs = _docs(db, p, user_id)

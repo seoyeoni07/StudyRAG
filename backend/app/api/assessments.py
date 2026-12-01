@@ -103,7 +103,6 @@ def _check_dates(pre_open, pre_close, post_open, post_close):
         raise HTTPException(400, "사후 평가 마감일이 시작일보다 빨라요.")
 
 
-# ── 채점 ───────────────────────────────────────────────
 
 def _score(a: Assessment, att: AssessmentAttempt | None) -> dict | None:
     """채점에서 뺀 문항은 사전·사후 모두에서 뺀다 (공정한 비교)."""
@@ -146,7 +145,6 @@ def gain(pre: float, post: float) -> float | None:
     return round((post - pre) / (100 - pre), 3) if pre < 100 else None
 
 
-# ── 문제 만들기 ────────────────────────────────────────
 
 _GEN_PROMPT = """너는 대학 강의 평가 문항 출제자야. 아래 강의자료로 학습 성취도를 재는 4지선다 문제 {n}개를 만들어.
 
@@ -241,7 +239,6 @@ def generate_questions(doc_ids: list[str], n: int, avoid: list[str] | None = Non
     return got[:n]
 
 
-# ── 목록·만들기·수정 (그룹장) ────────────────────────
 
 def _summary(db: Session, a: Assessment, user_id: str, owner: bool) -> dict:
     today = kst_today()
@@ -414,7 +411,6 @@ def delete_assessment(group_id: str, aid: str, x_user_id: str | None = Header(de
     return {"ok": True}
 
 
-# ── 응시 (멤버) ────────────────────────────────────────
 
 def _paper(a: Assessment, user_id: str, phase: str) -> list[dict]:
     """사람·단계마다 문제와 보기 순서를 섞는다. 보기는 원래 번호(i)를 같이 보낸다."""
@@ -504,7 +500,6 @@ def my_result(group_id: str, aid: str, x_user_id: str | None = Header(default=No
             "gain": gain(pre["pct"], post["pct"]) if pre and post else None}
 
 
-# ── 결과 (그룹장): 요약 · CSV ─────────────────────────
 
 def _pairs(db: Session, a: Assessment) -> dict[str, dict]:
     rows = db.query(AssessmentAttempt).filter(AssessmentAttempt.assessment_id == a.id).all()

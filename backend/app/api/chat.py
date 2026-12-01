@@ -43,7 +43,6 @@ def _other_profile(db: Session, other_id: str) -> dict:
     }
 
 
-# ── 목록 ──────────────────────────────────────────────────────────────────────
 
 @router.get("/rooms")
 def list_dm_rooms(
@@ -90,7 +89,6 @@ def list_dm_rooms(
     return result
 
 
-# ── 방 만들기 / 가져오기 ────────────────────────────────────────────────────────
 
 class StartDmBody(BaseModel):
     other_user_id: str
@@ -116,7 +114,6 @@ def start_or_get_dm(
     return {"room_id": room.id, "other": other}
 
 
-# ── 메시지 ─────────────────────────────────────────────────────────────────────
 
 @router.get("/rooms/{room_id}/messages")
 def get_dm_messages(
