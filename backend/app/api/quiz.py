@@ -1,5 +1,6 @@
 import asyncio
 import json
+import math
 import uuid
 from datetime import datetime, timedelta
 
@@ -430,7 +431,6 @@ def get_user_stats(x_user_id: str | None = Header(default=None), db: Session = D
     ]
 
     # 자료별 평균 + 숙련도(최근 세션 가중) + 기억 유지율
-    import math
     now_dt = datetime.utcnow()
 
     by_doc: dict[str, dict] = {}

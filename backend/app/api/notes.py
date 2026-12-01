@@ -1,4 +1,5 @@
 import base64
+import json
 import uuid
 from datetime import datetime, timedelta
 
@@ -149,11 +150,10 @@ def _merge_ydoc(stored_b64: str | None, incoming_b64: str) -> str:
 
 
 def _to_dict(n: Note, with_content: bool = True) -> dict:
-    import json as _json
     tags = []
     if n.tags:
         try:
-            tags = _json.loads(n.tags)
+            tags = json.loads(n.tags)
         except Exception:
             pass
     d = {
@@ -406,8 +406,7 @@ def update_note(
             raise HTTPException(403, "본인 노트만 설정을 변경할 수 있습니다.")
         note.versions_public = fields["versions_public"]
     if "tags" in fields and fields["tags"] is not None:
-        import json as _json
-        note.tags = _json.dumps([t[:32] for t in fields["tags"][:10]], ensure_ascii=False)
+        note.tags = json.dumps([t[:32] for t in fields["tags"][:10]], ensure_ascii=False)
     note.updated_at = datetime.utcnow()
     note.last_edited_by = user_id
     if content_changed:

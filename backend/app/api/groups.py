@@ -1,3 +1,4 @@
+import asyncio
 import secrets
 import string
 import uuid
@@ -278,7 +279,6 @@ async def upload_group_document(
     user_id = _require_user(x_user_id)
     me = require_member(db, group_id, user_id)
     data = await file.read()
-    import asyncio
     result = await asyncio.to_thread(ingest_upload, file, data, user_id, db, background_tasks, group_id)
     return {**result, "uploaded_by": user_id, "uploader_name": me.display_name,
             "created_at": datetime.utcnow().isoformat()}

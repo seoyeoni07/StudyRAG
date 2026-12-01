@@ -129,7 +129,7 @@ export default function StudyRoomSection({ docId, userId, groupId, preJoined, de
     } finally { setStarting(false); }
   }
 
-  async function handleSubmit() {
+  async function submitAnswers() {
     setSubmitting(true);
     setError("");
     try {
@@ -145,7 +145,7 @@ export default function StudyRoomSection({ docId, userId, groupId, preJoined, de
     finally { setSubmitting(false); }
   }
 
-  async function handleFinish() {
+  async function finishRoom() {
     try {
       await apiFetch(`/rooms/${room.room_id}/finish`, { method: "POST" });
       const data = await apiFetch(`/rooms/${room.room_id}`);
@@ -284,7 +284,7 @@ export default function StudyRoomSection({ docId, userId, groupId, preJoined, de
           <span className="room-submit-count">제출 {submittedCount}/{totalCount}명</span>
           {submitted && <span className="room-submitted">제출 완료</span>}
           {isHost && (
-            <button className="btn-secondary room-finish-btn" onClick={handleFinish}>
+            <button className="btn-secondary room-finish-btn" onClick={finishRoom}>
               결과 보기
             </button>
           )}
@@ -324,7 +324,7 @@ export default function StudyRoomSection({ docId, userId, groupId, preJoined, de
 
         {!submitted && (
           <div className="quiz-submit-row">
-            <button className="btn-primary" onClick={handleSubmit} disabled={submitting}>
+            <button className="btn-primary" onClick={submitAnswers} disabled={submitting}>
               {submitting ? <><div className="spinner spinner-sm" /> 제출 중…</> : "제출하기"}
             </button>
           </div>

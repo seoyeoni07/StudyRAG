@@ -85,9 +85,9 @@ export default function WrongAnswerBook({ docId, docName, refreshKey = 0, onCoun
   function filteredItems() {
     const todayLocal = new Date().toLocaleDateString("en-CA"); // YYYY-MM-DD 로컬 기준
     const nowMs = Date.now();
-    let result = items;
-    if (filter === "pending") result = result.filter(it => !it.reviewed);
-    else if (filter === "today") result = result.filter(it => {
+    let filtered = items;
+    if (filter === "pending") filtered = filtered.filter(it => !it.reviewed);
+    else if (filter === "today") filtered = filtered.filter(it => {
       // 복습 완료된 항목 중 next_review가 오늘 이하인 것
       if (!it.reviewed || !it.next_review) return false;
       const d = new Date(it.next_review + (it.next_review.endsWith("Z") ? "" : "Z"));
@@ -95,12 +95,12 @@ export default function WrongAnswerBook({ docId, docName, refreshKey = 0, onCoun
     });
     if (search.trim()) {
       const q = search.toLowerCase();
-      result = result.filter(it =>
+      filtered = filtered.filter(it =>
         it.question.toLowerCase().includes(q) ||
         it.correct_answer.toLowerCase().includes(q)
       );
     }
-    return result;
+    return filtered;
   }
 
   async function getPlannerId() {

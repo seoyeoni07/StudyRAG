@@ -1,4 +1,5 @@
 import asyncio
+import json
 import logging
 import os
 import shutil
@@ -9,10 +10,11 @@ from fastapi.responses import Response, FileResponse
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
+from ..core.learning import can_read_doc
 from ..core.parser import chunk_text, extract_chunks_with_pages, extract_text_from_image
-from ..core.rag import add_chunks
-from ..core.summarizer import summarize_document
-from ..db.models import Document, DocumentFile, QuizHistory, QuizSession, WrongAnswer
+from ..core.rag import add_chunks, get_vectorstore
+from ..core.summarizer import concept_pages, summarize_document
+from ..db.models import Document, DocumentFile, QuizHistory, QuizSession, StudyGroup, StudyGroupMember, WrongAnswer
 from ..db.session import SessionLocal
 
 log = logging.getLogger(__name__)
@@ -142,7 +144,6 @@ def _bg_image_ocr(doc_id: str):
             metas = [{"doc_id": doc_id, "chunk_idx": i, "page": 1} for i in range(len(chunks))]
             _progress[doc_id] = 80
             try:
-                from ..core.rag import get_vectorstore
                 get_vectorstore(doc_id).delete_collection()  # 재시도 시 이전 조각 제거
             except Exception:
                 pass
@@ -195,8 +196,6 @@ def download_file(
 @router.get("/{doc_id}/page/{page}")
 def page_text(doc_id: str, page: int, x_user_id: str | None = Header(default=None), db: Session = Depends(get_db)):
     """근거 보기: 그 페이지에서 뽑은 글자 (드래그해서 노트·카드·퀴즈로 보낼 수 있게)."""
-    from ..core.learning import can_read_doc
-    from ..core.rag import get_vectorstore
     doc = db.query(Document).filter(Document.id == doc_id).first()
     if not can_read_doc(db, doc, x_user_id):
         raise HTTPException(404, "문서를 찾을 수 없습니다.")
@@ -237,7 +236,6 @@ def reprocess_document(
         raise HTTPException(404, "문서를 찾을 수 없습니다.")
     allowed = doc.user_id == x_user_id
     if not allowed and doc.group_id and x_user_id:
-        from ..db.models import StudyGroupMember
         allowed = db.query(StudyGroupMember).filter(
             StudyGroupMember.group_id == doc.group_id, StudyGroupMember.user_id == x_user_id
         ).first() is not None
@@ -280,7 +278,6 @@ def delete_document(
     if not doc:
         raise HTTPException(404, "문서를 찾을 수 없습니다.")
     if x_user_id and doc.user_id != x_user_id:
-        from ..db.models import StudyGroup
         group = db.query(StudyGroup).filter(StudyGroup.id == doc.group_id).first() if doc.group_id else None
         if not group or group.owner_id != x_user_id:
             raise HTTPException(403, "권한이 없습니다.")
@@ -407,13 +404,11 @@ async def get_summary(doc_id: str, force: bool = False, db: Session = Depends(ge
         doc.summary = None
         db.commit()
     if doc.summary:
-        import json
         try:
             cached = json.loads(doc.summary)
             if cached.get("key_concepts"):
                 # 예전 요약에는 개념별 근거 페이지가 없다 — 한 번 계산해서 같이 저장
                 if "concept_pages" not in cached:
-                    from ..core.summarizer import concept_pages
                     cached["concept_pages"] = await asyncio.to_thread(concept_pages, doc_id, cached["key_concepts"])
                     doc.summary = json.dumps(cached, ensure_ascii=False)
                     db.commit()
@@ -425,7 +420,6 @@ async def get_summary(doc_id: str, force: bool = False, db: Session = Depends(ge
     # 실패 결과("요약을 생성할 수 없습니다" 등)는 캐시하지 않는다 — 한 번 실패하면 영영 안 나오던 문제
     if result.get("key_concepts"):
         try:
-            import json
             doc.summary = json.dumps(result, ensure_ascii=False)
             db.commit()
         except Exception:
@@ -443,10 +437,9 @@ def list_documents(x_user_id: str | None = Header(default=None), db: Session = D
         .order_by(Document.created_at.desc())
         .all()
     )
-    import json as _json
     def _snippet(r):
         try:
-            s = _json.loads(r.summary or "{}") if r.summary else {}
+            s = json.loads(r.summary or "{}") if r.summary else {}
             overview = s.get("overview", "")
             if not overview:
                 return ""
